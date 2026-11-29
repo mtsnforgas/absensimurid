@@ -85,8 +85,8 @@ PG.dash = () => { $('#pg').innerHTML = skel(6); swr('dashboard', {}, drawDash); 
 function drawDash(d) {
   if (!$('#pg') || (location.hash || '#/dash') !== '#/dash' && location.hash !== '') return;
   const u = B.user, a = u.Role === 'Admin', k = d.kartu, h = new Date().getHours(), sal = h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'sore' : 'malam', dn = d.donut, tot = dn.H + dn.S + dn.I + dn.A;
-  const st = (t, n, s, c) => `<div class="card" style="margin:0"><div class="stat"><div><span class="sub">${t}</span><div class="n">${n}</div><span class="sub">${s}</span></div><div class="ic" style="background:${c}"></div></div></div>`;
-  const cards = a ? st('Total Murid', k.murid, 'aktif', '#dbe1ff') + st('Total Guru', k.guru, 'terdaftar', '#dcfce7') + st('Sesi Terisi Hari Ini', k.terisi + ' / ' + k.total, 'sesi', '#fef3c7') + st('Kehadiran Sekolah', k.persen + '%', 'hari ini', '#dbeafe')
+  const st = (t, n, s, c, i, f) => `<div class="card" style="margin:0"><div class="stat"><div><span class="sub">${t}</span><div class="n">${n}</div><span class="sub">${s}</span></div><div class="ic" style="background:${c};color:${f || 'inherit'}">${i ? ic(i) : ''}</div></div></div>`;
+  const cards = a ? st('Total Murid', k.murid, 'aktif', '#dbe1ff', 'school', '#1e4fc2') + st('Total Guru', k.guru, 'terdaftar', '#dcfce7', 'badge', '#15803d') + st('Sesi Terisi Hari Ini', k.terisi + ' / ' + k.total, 'sesi', '#fef3c7', 'fact_check', '#b45309') + st('Kehadiran Sekolah', k.persen + '%', 'hari ini', '#dbeafe', 'monitoring', '#1d4ed8')
     : st('Jadwal Hari Ini', k.total, 'jam pelajaran', '#dbe1ff') + st('Sudah Diisi', k.terisi, 'sesi', '#dcfce7') + st('Belum Diisi', k.belum, 'sesi', '#fef3c7') + st('Absensi Terlewat', k.terlewat, 'perlu tindakan', '#fee2e2');
   const lap = d.laporan || [], g = (s) => lap.filter(l => l.Status === s).length;
   let pct = 0; const seg = tot ? [['#22c55e', dn.H], ['#f59e0b', dn.S], ['#3b82f6', dn.I], ['#ef4444', dn.A]].map(x => { const s = pct; pct += x[1] * 100 / tot; return `${x[0]} ${s}% ${pct}%`; }).join(',') : '#e5eaf2 0 100%';
