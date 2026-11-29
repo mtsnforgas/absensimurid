@@ -28,7 +28,7 @@ const confirmBox = (t, ok) => new Promise(res => { const m = modal(`<h2>${t}</h2
 // ---- Login & sesi ----
 function logout() { TOK = ''; B = null; MC = {}; localStorage.removeItem('siam_t'); localStorage.removeItem('siam_b'); loginView(); }
 function loginView(err) {
-  $('#app').innerHTML = `<div class="login"><div class="lc"><img src="./icon-192.png" alt="SIAM"><h1>SIAM</h1><h3 style="margin:4px 0 8px">Sistem Informasi Absensi Murid</h3><span class="pill" style="background:#dbe1ff;color:#00389e">MTS NEGERI 1 KOTA BEKASI</span>
+  $('#app').innerHTML = `<div class="login"><div class="lc"><img class="lg" src="${LOGO()}" alt="SIAM"><h1>SIAM</h1><h3 style="margin:4px 0 8px">Sistem Informasi Absensi Murid</h3><span class="pill" style="background:#dbe1ff;color:#00389e">MTS NEGERI 1 KOTA BEKASI</span>
   <p class="sub" style="margin:12px 0">Silakan masuk dengan akun yang diberikan oleh Operator Madrasah</p>${err ? `<div class="alert" role="alert"><b>Gagal Autentikasi</b><br>${esc(err)}</div>` : ''}
   <form id="lf"><label>Username / NIP *</label><input name="u" autocomplete="username" required placeholder="Masukkan username atau NIP…"><label>Kata Sandi *</label><div class="pw"><input name="p" type="password" autocomplete="current-password" required><button type="button" id="eye" aria-label="Tampilkan">${ic('visibility')}</button></div>
   <p class="sub" style="margin:8px 0 14px">Lupa password? Hubungi Admin.</p><button class="btn" style="width:100%" id="lb">${ic('login')} Masuk ke Aplikasi</button></form><p class="sub" style="margin-top:16px">Versi 1.0 • © 2026 MTs Negeri 1 Kota Bekasi</p></div></div>`;
@@ -54,7 +54,7 @@ function menu() {
 }
 function shell() {
   const u = B.user, lock = u.WajibGantiPassword === '1';
-  $('#app').innerHTML = `<div class="shell"><aside class="side" id="side"><div class="brand"><img src="./icon-192.png" alt=""><div><b>SIAM</b><small>${esc(B.set.NamaSekolah ? 'MTsN 1 Kota Bekasi' : '')}</small></div></div>
+  $('#app').innerHTML = `<div class="shell"><aside class="side" id="side"><div class="brand"><img class="lg" src="${LOGO()}" alt=""><div><b>SIAM</b><small>${esc(B.set.NamaSekolah ? 'MTsN 1 Kota Bekasi' : '')}</small></div></div>
   <nav class="nav">${lock ? '' : menu().map(x => `<a href="#/${x[0]}" data-r="${x[0]}">${ic(x[1])}<span>${x[2]}</span>${x[3] ? `<i class="bd">${x[3]}</i>` : ''}</a>`).join('')}</nav>
   <div class="out"><a class="nav" href="#" id="inst" style="display:none;color:#fff;text-decoration:none;padding:10px 14px;display:none">${ic('install_mobile')} Pasang Aplikasi</a><nav class="nav"><a href="#" id="lo">${ic('logout')}<span>Keluar</span></a></nav></div></aside><div class="scrim" id="scr"></div>
   <div class="main"><header class="top"><button class="ib" id="mb" aria-label="Menu">${ic('menu')}</button><span class="ttl">SIAM <span class="sub">/ Sistem Presensi Digital</span></span><span class="sp"></span><div class="prof"><b>${esc(u.NamaLengkap)}</b><small>${u.Role === 'Admin' ? 'Admin' : 'Guru'}${u.IsWaliKelas === '1' ? ' · Wali Kelas ' + esc((B.kelas.find(k => k.KelasID === u.KelasBinaanID) || {}).NamaKelas || '') : ''}</small></div></header><main class="page" id="pg"></main></div></div>`;
@@ -113,6 +113,7 @@ PG.form = ([jid, tgl, ar]) => {
     const rowH = (m, i) => `<div class="mr" data-n="${m.NISN}"><span class="no">${i + 1}</span><div class="nm"><b>${esc(m.Nama)}</b><small>${m.NISN} · ${m.JK}</small>${m.lap ? `<span class="pill ${m.lap.Status}" style="margin-top:4px">ⓘ ${m.lap.Status} — dilaporkan wali kelas${m.lap.Keterangan ? ' (' + esc(m.lap.Keterangan) + ')' : ''}</span>` : ''}</div><div class="seg" role="group" aria-label="Status ${esc(m.Nama)}">${['Hadir', 'Sakit', 'Izin', 'Alpa'].map(s => `<button data-s="${s}" aria-label="${s}" class="${F.st[m.NISN] === s ? 'on s' + s[0] : ''}">${s[0]}</button>`).join('')}</div></div>`;
     el.innerHTML = `<div class="card"><div class="row"><h2 class="gr">Isi Absensi / Kelas ${esc(J.Kelas)} — ${esc(J.Mapel)}</h2>${d.sudah ? '<span class="pill Hadir">Sudah dikirim · Pertemuan ke-' + d.pertemuan + '</span>' : ''}</div>
     <div class="grid g4" style="margin-top:12px"><div><span class="sub">Kelas</span><br><b class="mg">${esc(J.Kelas)}</b></div><div><span class="sub">Mata Pelajaran</span><br><b class="mg">${esc(J.Mapel)}</b></div><div><span class="sub">Jam ke-${J.JamKe}</span><br><b class="mg">${J.JamMulai}–${J.JamSelesai}</b></div><div><span class="sub">Tanggal</span><br><b class="mg">${fmtD(J.tanggal)}</b></div></div><div class="chips" id="ch"></div></div>
+    ${d.kosong ? '<div class="alert">Belum ada murid di kelas ini. Periksa menu Data Master → Kelas dan Murid: KelasID murid harus sama dengan KelasID di Jadwal.</div>' : ''}
     <div class="card"><div class="row"><input class="gr" id="q" placeholder="Cari nama murid atau NISN…"><select id="fl" style="width:auto"><option value="all">Semua (${N})</option><option value="belum">Belum dikonfirmasi</option><option value="lap">Ada laporan wali</option></select><button class="btn sec" id="all">${ic('done_all')} Tandai Hadir Semua</button></div><div id="ml">${M.map(rowH).join('')}</div></div>
     <div class="bar"><span class="pill Sakit" id="bm"></span><span class="gr sub">Tombol simpan aktif setelah seluruh murid terkonfirmasi</span><a class="btn sec" href="#/absen">Batal</a><button class="btn" id="sv">${ic('lock')} Simpan &amp; Konfirmasi</button></div>`;
     const cnt = () => { const c = { Hadir: 0, Sakit: 0, Izin: 0, Alpa: 0, b: 0 }; M.forEach(m => { const s = F.st[m.NISN]; s ? c[s]++ : c.b++; }); return c; };
@@ -201,7 +202,7 @@ const ENTF = { Guru: ['GuruID:id', 'NIP', 'Nama', 'UserID'], Murid: ['NISN', 'Na
 const KEY = { Guru: 'GuruID', Murid: 'NISN', Kelas: 'KelasID', Mapel: 'MapelID', Jadwal: 'JadwalID', Penugasan_Pengganti: 'PenugasanID', Kalender: 'Tanggal', DE_Template: 'Kode', Pengaturan: 'Kunci' };
 const TABS = { Murid: ['Murid', 'Guru', 'Kelas', 'Mapel'], Jadwal: ['Jadwal', 'Penugasan_Pengganti'] };
 const sel = (n, o, v) => `<select name="${n}">${o.map(x => `<option value="${esc(x[0])}" ${String(x[0]) === String(v) ? 'selected' : ''}>${esc(x[1])}</option>`).join('')}</select>`;
-const lk = (t, v) => { const L = t === 'kelas' ? B.kelas.find(k => k.KelasID === v) : t === 'mapel' ? B.mapel.find(k => k.MapelID === v) : B.guru.find(k => k.GuruID === v); return L ? (L.NamaKelas || L.NamaMapel || L.Nama) : v; };
+const lk = (t, v) => { const L = t === 'kelas' ? B.kelas.find(k => k.KelasID === v) : t === 'mapel' ? B.mapel.find(k => k.MapelID === v) : B.guru.find(k => k.GuruID === v); return L ? (L.NamaKelas || L.NamaMapel || L.Nama) : '⚠ tidak ditemukan (' + v + ')'; };
 function fld(spec, v, ed, key) {
   const [n, t] = spec.split(':'); v = v == null ? '' : v; let i;
   if (t === 'id') return ed ? `<input type="hidden" name="${n}" value="${esc(v)}">` : '';
@@ -221,6 +222,7 @@ PG.data = ([en]) => {
   const load = () => swr('adminList', { entity: en }, d => { rows = d; if ($('#tb')) draw(); });
   const form = r => { const ed = !!r, m = modal(`<h2>${ed ? 'Ubah' : 'Tambah'} ${en.replace('_', ' ')}</h2><form id="ff">${F.map(f => fld(f, r && r[f.split(':')[0]], ed, key)).join('')}<div class="row" style="margin-top:16px;justify-content:flex-end"><button type="button" class="btn sec" id="cx">Batal</button><button class="btn">Simpan</button></div></form>`);
     $('#cx', m).onclick = () => m.close(); $('#ff', m).onsubmit = async e => { e.preventDefault(); const b = $('.btn:not(.sec)', e.target); b.disabled = true; try { await api('adminSave', { entity: en, row: fobj(e.target), baru: !ed }); m.close(); toast('Tersimpan ✓'); if (en === 'Kalender') B = await api('boot'); load(); } catch (x) { toast(x.message, 1); b.disabled = false; } }; };
+  if (en === 'Pengaturan') logoCard(el);
   $('#ad').onclick = () => form(null); $('#q').oninput = e => { q = e.target.value; pg = 0; draw(); };
   $('#tb').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.e) form(rows.find(x => String(x[key]) === b.dataset.e));
@@ -258,5 +260,25 @@ PG.pass = () => {
   $('#pf').onsubmit = async e => { e.preventDefault(); try { await api('gantiPassword', fobj(e.target)); toast('Password diperbarui ✓'); B = await api('boot'); localStorage.setItem('siam_b', JSON.stringify(B)); shell(); location.hash = '#/dash'; route(); } catch (x) { toast(x.message, 1); } };
 };
 
+// ---- Logo lembaga (tampil di login & menu; diatur Admin di menu Pengaturan) ----
+const LOGO = () => localStorage.getItem('siam_logo') || './icon-192.png';
+function setLogo(d, v) { if (d) { localStorage.setItem('siam_logo', d); localStorage.setItem('siam_logov', v || ''); } else { localStorage.removeItem('siam_logo'); localStorage.removeItem('siam_logov'); } $$('img.lg').forEach(i => i.src = LOGO()); }
+async function syncLogo() { try { const r = await call('logo', { v: localStorage.getItem('siam_logov') || '' }); if (!r.same) setLogo(r.logo, r.v); } catch (e) {} } // senyap; logo lama tetap dipakai jika gagal
+function logoData(file) { // perkecil di browser agar muat di sel Sheets (maks ±42 KB)
+  return new Promise((ok, no) => { const fr = new FileReader(); fr.onerror = () => no(new Error('Gagal membaca file.'));
+    fr.onload = () => { const im = new Image(); im.onerror = () => no(new Error('File bukan gambar yang valid.'));
+      im.onload = () => { for (const fmt of ['image/png', 'image/jpeg']) for (const sz of [256, 192, 128, 96]) { const k = Math.min(1, sz / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); const x = c.getContext('2d');
+          if (fmt === 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); } x.drawImage(im, 0, 0, c.width, c.height); const d = c.toDataURL(fmt, 0.88); if (d.length <= 42000) return ok(d); }
+        no(new Error('Gambar terlalu detail. Gunakan logo yang lebih sederhana.')); }; im.src = fr.result; }; fr.readAsDataURL(file); });
+}
+function logoCard(el) {
+  el.insertAdjacentHTML('afterbegin', `<div class="card"><h2>Logo Lembaga</h2><p class="sub">Tampil di halaman login dan menu samping. Gunakan gambar persegi (PNG/JPG), latar transparan lebih baik. Ukuran diperkecil otomatis.</p><div class="row" style="margin-top:12px"><img id="lgp" src="${LOGO()}" alt="Logo" style="width:72px;height:72px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid var(--line)"><div class="gr"><input type="file" id="lgf" accept="image/png,image/jpeg,image/webp"></div><button class="btn" id="lgs" disabled>Simpan Logo</button><button class="btn sec" id="lgh">Kembalikan Bawaan</button></div></div>`);
+  let dat = '';
+  $('#lgf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { dat = await logoData(f); $('#lgp').src = dat; $('#lgs').disabled = false; } catch (x) { toast(x.message, 1); } };
+  $('#lgs').onclick = async e => { const b = e.currentTarget; b.disabled = true; try { const r = await api('logoSimpan', { data: dat }); setLogo(dat, r.v); toast('Logo disimpan ✓'); } catch (x) { toast(x.message, 1); b.disabled = false; } };
+  $('#lgh').onclick = async () => { if (await confirmBox('Kembalikan logo ke bawaan SIAM?', 'Kembalikan')) { try { await api('logoSimpan', { data: '' }); setLogo(''); $('#lgp').src = LOGO(); toast('Logo dikembalikan ✓'); } catch (x) { toast(x.message, 1); } } };
+}
+
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+syncLogo();
 start();
