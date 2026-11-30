@@ -82,6 +82,10 @@ function cal() {
   return `<div class="cal">${h}</div><p class="sub" style="margin-top:8px"><span style="color:#ba1a1a">●</span> Libur/Ahad &nbsp; <span style="color:var(--pri)">●</span> Hari ini</p>`;
 }
 PG.dash = () => { $('#pg').innerHTML = skel(6); swr('dashboard', {}, drawDash); };
+function lapSemua(d) { // laporan wali kelas hari ini, semua kelas (menggantikan Akses Cepat)
+  const L = d.laporanSemua || [], n = t => L.filter(x => x.Status === t).length;
+  return `<div class="card" style="min-width:0"><div class="row"><h2 class="gr">Laporan Ketidakhadiran Hari Ini</h2><span class="pill Sakit">Sakit ${n('Sakit')}</span><span class="pill Izin">Izin ${n('Izin')}</span></div><p class="sub">Dilaporkan oleh wali kelas · ${fmtD(d.tanggal)}</p>${L.length ? `<div class="tw" style="max-height:360px;overflow:auto"><table><tr><th>Kelas</th><th>Nama Murid</th><th>Status</th><th>Keterangan</th></tr>${L.map(x => `<tr><td><b>${esc(x.Kelas)}</b></td><td>${esc(x.Nama)}</td><td><span class="pill ${x.Status}">${x.Status}</span></td><td>${esc(x.Keterangan)}</td></tr>`).join('')}</table></div>` : '<p class="sub" style="margin-top:12px">Belum ada laporan ketidakhadiran hari ini.</p>'}</div>`;
+}
 function drawDash(d) {
   if (!$('#pg') || (location.hash || '#/dash') !== '#/dash' && location.hash !== '') return;
   const u = B.user, a = u.Role === 'Admin', k = d.kartu, h = new Date().getHours(), sal = h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'sore' : 'malam', dn = d.donut, tot = dn.H + dn.S + dn.I + dn.A;
@@ -96,7 +100,7 @@ function drawDash(d) {
   <div><div class="card"><h2>Kehadiran Hari Ini</h2><div class="donut" style="background:conic-gradient(${seg})"><div>${tot ? Math.round(dn.H * 100 / tot) + '%' : '–'}</div></div><div class="row" style="justify-content:center;gap:6px">${[['Hadir', dn.H], ['Sakit', dn.S], ['Izin', dn.I], ['Alpa', dn.A]].map(x => `<span class="pill ${x[0]}">${x[0]} ${x[1]}</span>`).join('')}</div></div>
   ${lap.length ? `<div class="card"><h2>Laporan Sakit/Izin</h2>${lap.map(l => `<p style="margin-top:8px"><span class="pill ${l.Status}">${l.Status}</span> <b>${esc(l.Nama)}</b><br><small class="sub">${esc(l.Keterangan)}</small></p>`).join('')}</div>` : ''}
   ${d.audit ? `<div class="card"><h2>Audit Terbaru</h2>${d.audit.map(x => `<p class="sub" style="margin-top:6px"><b>${esc(x.Aksi)}</b> · ${esc(x.Peran)} · ${esc(x.Waktu.slice(5, 16))}</p>`).join('') || '<p class="sub">Belum ada.</p>'}</div>` : ''}</div></div>
-  <div class="grid g2"><div class="card"><h2>Akses Cepat</h2><div class="grid g4" style="margin-top:12px">${[['absen', 'fact_check', 'Isi Absensi'], ['lap', 'bar_chart', 'Laporan'], ['cetak', 'print', 'Cetak Daftar Hadir'], ['lapsi', 'warning', 'Sakit/Izin']].map(x => `<a href="#/${x[0]}" class="card" style="text-align:center;text-decoration:none;color:inherit;margin:0;padding:14px">${ic(x[1])}<br><small>${x[2]}</small></a>`).join('')}</div></div><div class="card"><h2>Kalender</h2>${cal()}</div></div>`;
+  <div class="grid g2">${lapSemua(d)}<div class="card"><h2>Kalender</h2>${cal()}</div></div>`;
 }
 
 // ---- Isi Absensi ----
