@@ -82,9 +82,14 @@ function cal() {
   return `<div class="cal">${h}</div><p class="sub" style="margin-top:8px"><span style="color:#ba1a1a">●</span> Libur/Ahad &nbsp; <span style="color:var(--pri)">●</span> Hari ini</p>`;
 }
 PG.dash = () => { $('#pg').innerHTML = skel(6); swr('dashboard', {}, drawDash); };
-function lapSemua(d) { // laporan wali kelas hari ini, semua kelas (menggantikan Akses Cepat)
-  const L = d.laporanSemua || [], n = t => L.filter(x => x.Status === t).length;
-  return `<div class="card" style="min-width:0"><div class="row"><h2 class="gr">Laporan Ketidakhadiran Hari Ini</h2><span class="pill Sakit">Sakit ${n('Sakit')}</span><span class="pill Izin">Izin ${n('Izin')}</span></div><p class="sub">Dilaporkan oleh wali kelas · ${fmtD(d.tanggal)}</p>${L.length ? `<div class="tw" style="max-height:360px;overflow:auto"><table><tr><th>Kelas</th><th>Nama Murid</th><th>Status</th><th>Keterangan</th></tr>${L.map(x => `<tr><td><b>${esc(x.Kelas)}</b></td><td>${esc(x.Nama)}</td><td><span class="pill ${x.Status}">${x.Status}</span></td><td>${esc(x.Keterangan)}</td></tr>`).join('')}</table></div>` : '<p class="sub" style="margin-top:12px">Belum ada laporan ketidakhadiran hari ini.</p>'}</div>`;
+function lapSemua(d) { // laporan ketidakhadiran hari ini: wali kelas (atas), lalu guru mata pelajaran
+  const W = d.laporanSemua || [], G = d.laporanGuru || [], A = W.concat(G), n = t => A.filter(x => x.Status === t).length,
+    wk = t => !t ? '' : (t.slice(0, 10) === d.tanggal ? '' : t.slice(8, 10) + '/' + t.slice(5, 7) + ' ') + t.slice(11, 16),
+    pl = x => `<span class="pill ${x.Status}">${x.Status}</span>`,
+    tb = (kol, isi) => `<div class="tw" style="max-height:320px;overflow:auto"><table><tr>${kol.map(k => `<th>${k}</th>`).join('')}</tr>${isi}</table></div>`,
+    bw = W.length ? tb(['Kelas', 'Nama Murid', 'Status', 'Keterangan', 'Waktu'], W.map(x => `<tr><td><b>${esc(x.Kelas)}</b></td><td>${esc(x.Nama)}</td><td>${pl(x)}</td><td>${esc(x.Keterangan)}</td><td>${esc(wk(x.Waktu))}</td></tr>`).join('')) : '<p class="sub" style="margin-top:8px">Belum ada laporan dari wali kelas.</p>',
+    bg = G.length ? tb(['Kelas', 'Nama Murid', 'Status', 'Guru (Mapel)', 'Waktu'], G.map(x => `<tr><td><b>${esc(x.Kelas)}</b></td><td>${esc(x.Nama)}</td><td>${pl(x)}</td><td>${esc(x.Guru)}</td><td>${esc(wk(x.Waktu))}</td></tr>`).join('')) : '<p class="sub" style="margin-top:8px">Belum ada laporan dari guru mata pelajaran.</p>';
+  return `<div class="card" style="min-width:0"><div class="row"><h2 class="gr">Laporan Ketidakhadiran Hari Ini</h2><span class="pill Sakit">Sakit ${n('Sakit')}</span><span class="pill Izin">Izin ${n('Izin')}</span><span class="pill Alpa">Alpa ${n('Alpa')}</span></div>${A.length ? `<p class="sub">Dilaporkan oleh wali kelas · ${fmtD(d.tanggal)}</p>${bw}<p class="sub" style="margin-top:16px">Dilaporkan oleh guru mata pelajaran · ${fmtD(d.tanggal)}</p>${bg}` : `<p class="sub">Dilaporkan oleh wali kelas dan guru mata pelajaran · ${fmtD(d.tanggal)}</p><p class="sub" style="margin-top:12px">Belum ada laporan ketidakhadiran hari ini.</p>`}</div>`;
 }
 function drawDash(d) {
   if (!$('#pg') || (location.hash || '#/dash') !== '#/dash' && location.hash !== '') return;
