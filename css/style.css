@@ -56,3 +56,36 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}t
 @media(max-width:900px){.bar{flex-wrap:wrap;gap:8px}.bar .gr{display:none}.bar #bm{flex:1 1 100%;text-align:center}.bar .btn{flex:1 1 0;min-width:0;white-space:normal;text-align:center;padding:8px 10px}.prof{max-width:55%;min-width:0}.prof b{word-break:break-word}.top .ttl{min-width:0}.side{transform:translateX(-100%)}.side.open{transform:none}.scrim.open{display:block;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:25}.main{margin-left:0}#mb{display:inline-block}.page{padding:16px 14px 170px}.bar{left:0;padding:10px 14px}.prof small{display:none}}
 @media(max-width:560px){.row>input,.row>select,.row>.gr,.row>div{flex:1 1 100%}.card{padding:16px}.g4{grid-template-columns:1fr 1fr}.banner h1{font-size:20px}.stat .n{font-size:24px}.seg button{width:46px;height:44px}}
 @media print{@page{size:A4 landscape;margin:8mm}body *{visibility:hidden}.sheet,.sheet *{visibility:visible}.sheet{position:absolute;left:0;top:0;width:100%;border:0;padding:0}}
+
+/* Dashboard: kartu tidak boleh melebihi lebar layar; tabel jadi daftar bertumpuk di HP (tanpa scroll kiri-kanan) */
+.dsb>*{min-width:0}
+.stat .ic{overflow:hidden}
+@media(max-width:380px){.top .ttl .sub{display:none}}
+.lp{max-height:320px;overflow:auto}
+@media(max-width:640px){
+.rt{overflow:visible;max-height:none}
+.rt table,.rt tbody{display:block;width:100%}
+.rt .hd{display:none}
+.rt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.rt td{display:block;border:0;padding:0;min-width:0;overflow-wrap:anywhere}
+.rt tr:hover td{background:none}
+.rt td:empty{display:none}
+.rt td[data-l]::before{content:attr(data-l) ": ";color:var(--tx2);font-weight:400}
+.rt .kosong{grid-column:1/-1}
+.lp tr{grid-template-areas:"nama status" "kelas waktu" "info info"}
+.lp .c-nama{grid-area:nama;font-weight:600}
+.lp .c-status{grid-area:status;justify-self:end;align-self:start}
+.lp .c-kelas{grid-area:kelas}
+.lp .c-waktu{grid-area:waktu;text-align:right}
+.lp .c-info{grid-area:info}
+.lp .c-kelas,.lp .c-waktu,.lp .c-info{font-size:13px;color:var(--tx2)}
+.jd tr{grid-template-areas:"kelas status" "mapel mapel" "jam waktu" "aksi aksi"}
+.jd .j-kelas{grid-area:kelas;font-weight:700;font-size:16px}
+.jd .j-status{grid-area:status;justify-self:end;align-self:start}
+.jd .j-mapel{grid-area:mapel}
+.jd .j-jam{grid-area:jam}
+.jd .j-waktu{grid-area:waktu;text-align:right}
+.jd .j-jam,.jd .j-waktu{font-size:13px;color:var(--tx2)}
+.jd .j-aksi{grid-area:aksi;margin-top:4px}
+.jd .j-aksi .btn{width:100%}
+}
