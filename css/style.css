@@ -89,3 +89,8 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}t
 .jd .j-aksi{grid-area:aksi;margin-top:4px}
 .jd .j-aksi .btn{width:100%}
 }
+.lp.ak{max-height:none}
+@media(max-width:640px){
+.lp.ak tr{grid-template-areas:"nama status" "kelas waktu" "info info" "aksi aksi"}
+.lp .c-aksi{grid-area:aksi;justify-self:end}
+}
